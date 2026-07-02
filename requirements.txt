@@ -1,0 +1,7 @@
+django>=4.2,<5.0
+djangorestframework
+djangorestframework-simplejwt
+channels[daphne]>=4.0,<5.0
+channels-redis
+django-cors-headers
+websockets

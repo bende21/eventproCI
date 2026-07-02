@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVENTPRO CI — Portail Développeur & Billetterie Temps Réel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(20, 26, 45, 0.6);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --accent: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.4);
+            --error: #ef4444;
+            --text-color: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 40%);
+            background-attachment: fixed;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 30%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.05em;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .badge-live {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent);
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            gap: 0.5rem;
+        }
+
+        .badge-live::before {
+            content: '';
+            display: block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent);
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Layout Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Cards Style (Glassmorphism) */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.15);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.75rem;
+        }
+
+        /* Forms styling */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        input, select {
+            width: 100%;
+            background: rgba(10, 12, 22, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 0.85rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 12px var(--primary-glow);
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #4f46e5;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        .btn-accent:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: var(--error);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* Token copy area */
+        .token-result {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px dashed var(--accent);
+            border-radius: 8px;
+            font-size: 0.8rem;
+            word-break: break-all;
+            display: none;
+            cursor: pointer;
+        }
+
+        /* WebSocket Room Display */
+        .ws-status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--error);
+            box-shadow: 0 0 8px var(--error);
+            transition: all 0.3s ease;
+        }
+
+        .status-dot.connected {
+            background-color: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .status-dot.connecting {
+            background-color: #f59e0b;
+            box-shadow: 0 0 8px #f59e0b;
+        }
+
+        .terminal {
+            background: #05070d;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            height: 250px;
+            overflow-y: auto;
+            color: #38bdf8;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
+        }
+
+        .terminal-line {
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+            animation: lineFade 0.2s ease-out;
+        }
+
+        .terminal-time {
+            color: var(--text-muted);
+            margin-right: 0.5rem;
+        }
+
+        .terminal-info {
+            color: #10b981;
+        }
+
+        .terminal-error {
+            color: var(--error);
+        }
+
+        .terminal-warning {
+            color: #f59e0b;
+        }
+
+        /* Explorer sandbox */
+        .sandbox-controls {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .sandbox-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-color);
+            padding: 0.5rem 0.85rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sandbox-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .code-display {
+            background: #05070d;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            height: 350px;
+            overflow-y: auto;
+            color: #a7f3d0;
+            white-space: pre-wrap;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.8);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.6; }
+        }
+
+        @keyframes lineFade {
+            from { opacity: 0; transform: translateX(5px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>EVENTPRO CI</h1>
+        <div class="subtitle">Portail Développeur & Sandbox interactive API et WebSockets</div>
+        <div class="badge-live">Serveur Daphne Actif</div>
+    </header>
+
+    <div class="grid">
+        <!-- Inscription & Connexion -->
+        <div class="card">
+            <div class="card-title">🔐 Connexion & Obtention de Jeton</div>
+            
+            <div class="form-group">
+                <label for="login-username">Nom d'utilisateur</label>
+                <input type="text" id="login-username" placeholder="ex: jean_organisateur" value="admin">
+            </div>
+            
+            <div class="form-group">
+                <label for="login-password">Mot de passe</label>
+                <input type="password" id="login-password" placeholder="••••••••" value="pass123">
+            </div>
+
+            <button class="btn" id="btn-login">Générer Jeton JWT</button>
+
+            <div class="token-result" id="token-display" title="Cliquez pour copier"></div>
+            
+            <hr style="border: 0; border-top: 1px solid rgba(255, 255, 255, 0.05); margin: 2rem 0 1.5rem 0;">
+
+            <div class="card-title" style="border:none; margin-bottom: 1rem; padding-bottom: 0;">🆕 Créer un nouvel utilisateur</div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="signup-username">Pseudo</label>
+                    <input type="text" id="signup-username" placeholder="ex: participant1">
+                </div>
+                <div class="form-group">
+                    <label for="signup-role">Rôle</label>
+                    <select id="signup-role">
+                        <option value="participant">Participant</option>
+                        <option value="organizer">Organisateur</option>
+                        <option value="admin">Administrateur</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="signup-password">Mot de passe</label>
+                <input type="password" id="signup-password" placeholder="••••••••">
+            </div>
+
+            <button class="btn btn-accent" id="btn-signup">S'inscrire</button>
+        </div>
+
+        <!-- WebSocket Live Simulator -->
+        <div class="card">
+            <div class="card-title">📡 Live WebSocket Notifications</div>
+            
+            <div class="ws-status-bar">
+                <span>Statut de la connexion : <strong id="ws-status-text" style="color: var(--error);">Déconnecté</strong></span>
+                <div class="status-dot" id="ws-status-dot"></div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 100px 1fr; gap: 1rem;" class="form-group">
+                <div>
+                    <label for="ws-event-id">Event ID</label>
+                    <input type="number" id="ws-event-id" value="1" min="1">
+                </div>
+                <div>
+                    <label for="ws-token">Jeton JWT (facultatif)</label>
+                    <input type="text" id="ws-token" placeholder="Bearer access token...">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <button class="btn btn-accent" id="btn-ws-connect">Se Connecter</button>
+                <button class="btn btn-danger" id="btn-ws-disconnect" disabled>Se Déconnecter</button>
+            </div>
+
+            <label>Console de notifications en direct :</label>
+            <div class="terminal" id="ws-terminal">
+                <div class="terminal-line"><span class="terminal-time">[Système]</span> Console prête. Connectez-vous à une salle d'événement pour voir les notifications en temps réel.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Sandbox -->
+    <div class="card" style="margin-bottom: 3rem;">
+        <div class="card-title">🔍 Sandbox d'Exploration des Endpoints REST</div>
+        
+        <div class="form-group">
+            <label for="sandbox-token">Header d'Authentification Courant (Sera inclus dans les requêtes)</label>
+            <input type="text" id="sandbox-token" placeholder="Coller le jeton JWT ici pour tester les routes protégées...">
+        </div>
+
+        <div class="sandbox-controls">
+            <button class="sandbox-btn" onclick="fetchREST('/api/events/')">GET /api/events/</button>
+            <button class="sandbox-btn" onclick="fetchREST('/api/tickets/categories/')">GET /api/tickets/categories/</button>
+            <button class="sandbox-btn" onclick="fetchREST('/api/tickets/reservations/')">GET /api/tickets/reservations/</button>
+            <button class="sandbox-btn" onclick="fetchREST('/api/users/me/')">GET /api/users/me/</button>
+        </div>
+
+        <label>Réponse JSON brute :</label>
+        <div class="code-display" id="sandbox-response">Cliquez sur un endpoint ci-dessus pour simuler une requête API.</div>
+    </div>
+</div>
+
+<script>
+    // Variables Globales
+    let socket = null;
+    let token = "";
+
+    // DOM Elements
+    const loginUser = document.getElementById("login-username");
+    const loginPass = document.getElementById("login-password");
+    const btnLogin = document.getElementById("btn-login");
+    const tokenDisplay = document.getElementById("token-display");
+    const wsToken = document.getElementById("ws-token");
+    const sandboxToken = document.getElementById("sandbox-token");
+
+    const signupUser = document.getElementById("signup-username");
+    const signupRole = document.getElementById("signup-role");
+    const signupPass = document.getElementById("signup-password");
+    const btnSignup = document.getElementById("btn-signup");
+
+    const wsEventId = document.getElementById("ws-event-id");
+    const btnWsConnect = document.getElementById("btn-ws-connect");
+    const btnWsDisconnect = document.getElementById("btn-ws-disconnect");
+    const wsTerminal = document.getElementById("ws-terminal");
+    const wsStatusText = document.getElementById("ws-status-text");
+    const wsStatusDot = document.getElementById("ws-status-dot");
+
+    const sandboxResponse = document.getElementById("sandbox-response");
+
+    // Logger
+    function logTerminal(message, type = "info") {
+        const time = new Date().toLocaleTimeString();
+        let classType = "terminal-info";
+        if (type === "error") classType = "terminal-error";
+        if (type === "warning") classType = "terminal-warning";
+
+        const line = document.createElement("div");
+        line.className = "terminal-line";
+        line.innerHTML = `<span class="terminal-time">[${time}]</span> <span class="${classType}">${message}</span>`;
+        wsTerminal.appendChild(line);
+        wsTerminal.scrollTop = wsTerminal.scrollHeight;
+    }
+
+    // Login Action
+    btnLogin.addEventListener("click", async () => {
+        tokenDisplay.style.display = "none";
+        try {
+            const response = await fetch("/api/users/login/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    username: loginUser.value,
+                    password: loginPass.value
+                })
+            });
+            const data = await response.json();
+            if (response.ok) {
+                token = data.access;
+                tokenDisplay.innerText = `Token d'accès généré avec succès (Cliquez pour copier) :\n${token}`;
+                tokenDisplay.style.display = "block";
+                wsToken.value = token;
+                sandboxToken.value = token;
+                logTerminal("Connexion réussie ! Token copié vers les modules de test.", "info");
+            } else {
+                alert("Identifiants incorrects.");
+                logTerminal("Échec de connexion : " + JSON.stringify(data), "error");
+            }
+        } catch (err) {
+            logTerminal("Erreur réseau lors de la connexion.", "error");
+        }
+    });
+
+    // Copy Token
+    tokenDisplay.addEventListener("click", () => {
+        navigator.clipboard.writeText(token);
+        alert("Token copié dans le presse-papiers !");
+    });
+
+    // Signup Action
+    btnSignup.addEventListener("click", async () => {
+        try {
+            const response = await fetch("/api/users/signup/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    username: signupUser.value,
+                    password: signupPass.value,
+                    role: signupRole.value
+                })
+            });
+            const data = await response.json();
+            if (response.ok) {
+                alert("Utilisateur créé avec succès ! Connectez-vous avec vos nouveaux identifiants.");
+                loginUser.value = signupUser.value;
+                loginPass.value = signupPass.value;
+                signupUser.value = "";
+                signupPass.value = "";
+                logTerminal(`Compte '${data.username}' créé avec le rôle '${data.role}'.`, "info");
+            } else {
+                alert("Erreur de création : " + JSON.stringify(data));
+                logTerminal("Échec inscription : " + JSON.stringify(data), "error");
+            }
+        } catch (err) {
+            logTerminal("Erreur réseau lors de l'inscription.", "error");
+        }
+    });
+
+    // WebSocket Connexion
+    btnWsConnect.addEventListener("click", () => {
+        const eventId = wsEventId.value;
+        const inputToken = wsToken.value;
+        
+        let wsUrl = `ws://${window.location.host}/ws/events/${eventId}/`;
+        if (inputToken) {
+            wsUrl += `?token=${encodeURIComponent(inputToken)}`;
+        }
+
+        logTerminal(`Tentative de connexion à la salle d'événement ${eventId}...`, "warning");
+        wsStatusText.innerText = "Connexion...";
+        wsStatusText.style.color = "#f59e0b";
+        wsStatusDot.className = "status-dot connecting";
+
+        btnWsConnect.disabled = true;
+        btnWsDisconnect.disabled = false;
+
+        try {
+            socket = new WebSocket(wsUrl);
+
+            socket.onopen = () => {
+                logTerminal(`Connecté à la salle WebSocket de l'événement ${eventId} !`, "info");
+                wsStatusText.innerText = "Connecté";
+                wsStatusText.style.color = "var(--accent)";
+                wsStatusDot.className = "status-dot connected";
+            };
+
+            socket.onmessage = (event) => {
+                const raw = JSON.parse(event.data);
+                logTerminal(`Notification reçue : ${raw.message || JSON.stringify(raw)}`, "info");
+            };
+
+            socket.onclose = (event) => {
+                logTerminal(`Connexion fermée (Code: ${event.code}).`, "warning");
+                resetWSState();
+            };
+
+            socket.onerror = (error) => {
+                logTerminal("Erreur de connexion WebSocket.", "error");
+                resetWSState();
+            };
+
+        } catch (err) {
+            logTerminal("Erreur lors de la création de la WebSocket : " + err.message, "error");
+            resetWSState();
+        }
+    });
+
+    // WebSocket Déconnexion
+    btnWsDisconnect.addEventListener("click", () => {
+        if (socket) {
+            socket.close();
+        }
+        resetWSState();
+    });
+
+    function resetWSState() {
+        if (socket) socket = null;
+        wsStatusText.innerText = "Déconnecté";
+        wsStatusText.style.color = "var(--error)";
+        wsStatusDot.className = "status-dot";
+        btnWsConnect.disabled = false;
+        btnWsDisconnect.disabled = true;
+    }
+
+    // API Explorer fetch
+    async function fetchREST(url) {
+        sandboxResponse.innerText = "Chargement en cours...";
+        const currentToken = sandboxToken.value.trim();
+        const headers = { "Content-Type": "application/json" };
+        if (currentToken) {
+            headers["Authorization"] = `Bearer ${currentToken}`;
+        }
+
+        try {
+            const response = await fetch(url, { method: "GET", headers });
+            const data = await response.json();
+            sandboxResponse.innerText = JSON.stringify(data, null, 4);
+        } catch (err) {
+            sandboxResponse.innerText = "Erreur de chargement: " + err.message;
+        }
+    }
+</script>
+
+</body>
+</html>
